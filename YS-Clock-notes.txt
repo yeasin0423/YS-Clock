@@ -1,0 +1,226 @@
+================================================================
+  YS-CLOCK  --  NOTES
+  Alarms, world clock, timers and stopwatch for Android
+================================================================
+
+  Version      2.5
+  Build        25
+  Package      com.ys.clock
+  APK          YS-Clock-2.5-unsigned.apk  (1.31 MB)
+  Android      8.0 and up  (minSdk 26, targetSdk 34)
+  Written in   Kotlin + Jetpack Compose
+  Licence      GPL-3.0
+  Network      none requested, no analytics, no ads
+
+----------------------------------------------------------------
+  1. WHAT IT DOES
+----------------------------------------------------------------
+
+  ALARM
+    Create, edit, delete. Repeat days (or once), label, per-alarm
+    ringtone, vibration, per-alarm snooze length, gradual volume,
+    delete-after-ringing, next-alarm countdown at the top of the
+    list, exact-alarm permission prompt when Android needs it.
+
+  ALARM ALERT
+    Full screen over the lock screen. Snooze and dismiss, either as
+    two buttons or as one two-way slider (drag left = snooze, drag
+    right = dismiss). Volume keys act as snooze / dismiss. High
+    importance notification with a full screen intent, partial wake
+    lock, auto-silence.
+
+  WORLD CLOCK
+    Home city card with a live analog face, unlimited cities, day /
+    night state, offset against home, search across every IANA zone,
+    remove with confirmation.
+
+  TIMER
+    Several timers at once, keypad plus presets, countdown ring,
+    pause / resume / reset, +1 minute, notification with a live
+    chronometer drawn by the system, full screen "timer finished"
+    alert.
+
+  STOPWATCH
+    Start, pause, lap, reset. Lap list with split and total. State
+    survives process death and reboots.
+
+  WIDGETS
+    4x2 digital (resizable down to 2x2 and up to full screen) and a
+    2x2 analog face. The digital one is built from framework views
+    only - a LinearLayout with three auto-sized TextClocks - so the
+    launcher has no custom class to fail to load and the widget
+    costs no wake-ups. All three lines are pure white with a soft
+    drop shadow, no accent and no card, so it reads on any wallpaper.
+    Tapping it opens the app straight on the alarm tab.
+
+  APPEARANCE
+    Light, dark or system. Material You wallpaper colours on
+    Android 12+ with nine manual accents as a fallback. Tabular
+    clock digits, rounded One UI surfaces, spring animations.
+
+----------------------------------------------------------------
+  2. FIXED IN 2.5
+----------------------------------------------------------------
+
+  (a) Snooze never rang again after a one-shot alarm
+      A one-shot alarm is switched off the instant it starts
+      ringing, so the snooze wrote its time onto a disabled row and
+      the scheduler skipped it. Firing, snoozing and dismissing are
+      now three explicit transitions on Alarm:
+
+        event      one-shot                repeating
+        ------     ---------------------   ----------------------
+        fires      switched off, row kept  stays on, next day
+        snooze     on again, +N minutes    on, +N minutes
+        dismiss    stays off (deleted if   stays on, next day
+                   "delete after ringing")
+
+      A one-shot alarm is still switched off while it rings, so it
+      cannot ambush you tomorrow, but it is no longer deleted at that
+      point - the snooze has to find it.
+
+  (b) System said "alarm set" when there was none
+      Alarms were cancelled from the repository, and a deleted alarm
+      is gone from the repository before anything can cancel its
+      setAlarmClock entry. The system kept the entry, hence the
+      status-bar icon and the lock-screen line. Every armed id is
+      now written to ys_alarm_scheduled, and rescheduleAll()
+      cancels by that record instead of by the list. schedule() only
+      records an id if setAlarmClock actually succeeded.
+
+      Caveat: an entry armed by an older version is not in that
+      record, so a ghost already in the status bar survives until it
+      fires or you reboot. One reboot clears it for good.
+
+  (c) Slider knob was off centre
+      The knob's 4dp edge gap sat outside its size, which pushed the
+      circle 4dp right of the middle. The gap is now taken off the
+      travel instead: dead centre at rest, 4dp from each rim at the
+      ends.
+
+  (d) Editing a snoozed alarm left it snoozed
+      nextRing() checks the snooze before the schedule, and the
+      editor saved a copy that carried the old snoozeUntil along. So
+      retiming an alarm to 11:30 still armed the 22:56 snooze and the
+      row still said "snoozed". Now:
+
+        change the hour, minute or repeat days  -> snooze dropped
+        change label, sound, vibrate, ramp      -> snooze kept
+
+      Re-saving the same time is not treated as a change, so you
+      cannot lose a snooze by opening the editor and pressing Save.
+
+  (e) Snooze / Dismiss were bunched around the knob
+      Each label was centred in its own half of the track. They now
+      sit against the two rims, like a slide-to-unlock bar, with the
+      knob resting in the middle. The label the knob is heading for
+      fades out just before the knob arrives, so the text never shows
+      through the knob's translucent fill.
+
+----------------------------------------------------------------
+  3. EARLIER
+----------------------------------------------------------------
+
+  1.7  Widget made fully white - weekday, time and date all #FFFFFF
+       in light and dark, accent lookup removed. Tapping the widget
+       now lands on the alarm tab on the first frame: the tab was
+       seeded from the pending request inside rememberSaveable
+       instead of being corrected in a LaunchedEffect after the
+       first draw, which used to flash the world clock first.
+       SHOW_ALARMS / SHOW_TIMERS intents are honoured too.
+
+  1.0 - 1.6  Initial build-out: clock faces, alarms, world clock,
+       timers, stopwatch, widgets, themes and the One UI surface
+       work.
+
+  2.0 - 2.4  Your own iterations: release keystore and signingConfig
+       removed (CI produces an unsigned APK and verifies it),
+       workflow rewritten, GPL-3.0 licence added, README reworked.
+
+----------------------------------------------------------------
+  4. INSTALL
+----------------------------------------------------------------
+
+  The APK is unsigned, so Android will refuse it as-is. Either sign
+  it with your own key first:
+
+    apksigner sign --ks my-release.jks \
+        --out YS-Clock-2.5-signed.apk \
+        YS-Clock-2.5-unsigned.apk
+
+    adb install -r YS-Clock-2.5-signed.apk
+
+  or let Android Studio do it (Build > Generate Signed Bundle/APK).
+  On the phone, allow installs from unknown sources for whichever app
+  you use to open the file.
+
+  Upgrading over 2.4 or earlier keeps your alarms: they live in
+  SharedPreferences (ys_alarms) and survive both update and reboot.
+
+----------------------------------------------------------------
+  5. BUILD FROM SOURCE
+----------------------------------------------------------------
+
+  Needs JDK 17, Android SDK 34, Gradle 8.9 (the wrapper fetches it).
+
+    export ANDROID_HOME=/path/to/android-sdk
+    ./gradlew assembleRelease
+
+    # app/build/outputs/apk/release/app-release-unsigned.apk
+
+  Release is minified with R8 and resource-shrunk; mapping.txt is
+  written next to the APK if you need to read a stack trace.
+
+  CI: .github/workflows/build-release.yml runs on demand and on any
+  v* tag, checks apksigner and zipalign, and uploads the unsigned
+  APK plus mapping.txt. Bump versionName and versionCode before
+  tagging.
+
+----------------------------------------------------------------
+  6. THINGS WORTH KNOWING
+----------------------------------------------------------------
+
+  * Alarms use AlarmManager.setAlarmClock, so the system treats them
+    as user-visible alarms: they survive Doze, wake the device and
+    appear in the status bar. If the exact-alarm grant is missing,
+    the app falls back to setAndAllowWhileIdle and shows a card
+    asking for the permission.
+  * Timers use setExactAndAllowWhileIdle and a system-drawn
+    countdown chronometer, so the app does not need to stay awake.
+  * The ringtone picker is the system ACTION_RINGTONE_PICKER; sounds
+    are stored as URIs. If a provider blocks direct MediaPlayer
+    access, playback falls back to android.media.Ringtone.
+  * Android 14: full-screen alerts can be revoked per app in
+    Settings > Apps > YS-Clock > Full-screen alerts. The alert still
+    appears as a heads-up notification if they are off.
+  * Alarms and timers keep running when the app is swiped away -
+    all state lives in repositories and the alarm pipeline is
+    independent of the activity.
+  * BootReceiver re-arms everything after a reboot, an app update,
+    a time change or a time-zone change.
+
+----------------------------------------------------------------
+  7. PERMISSIONS
+----------------------------------------------------------------
+
+  USE_EXACT_ALARM / SCHEDULE_EXACT_ALARM   fire on time
+  RECEIVE_BOOT_COMPLETED                   re-arm after reboot
+  WAKE_LOCK                                keep CPU alive while ringing
+  VIBRATE                                  alarm and timer vibration
+  POST_NOTIFICATIONS                       countdown and alert fallback
+  FOREGROUND_SERVICE(_MEDIA_PLAYBACK)      ring until dismissed
+  USE_FULL_SCREEN_INTENT                   alert over the lock screen
+  DISABLE_KEYGUARD                         dismiss keyguard for alert
+
+  No INTERNET permission is requested.
+
+----------------------------------------------------------------
+  8. FILES
+----------------------------------------------------------------
+
+  YS-Clock-2.5-unsigned.apk    the build (sign before installing)
+  ysclock-src.zip              full source, 136 files, includes
+                               .github/workflows/build-release.yml
+  YS-Clock-download.html       single-file page with both embedded
+
+================================================================
