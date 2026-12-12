@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The digital widget: weekday, time, date.
+
+     Framework views only, on purpose. A custom ViewGroup cannot be used here:
+     the launcher inflates widget layouts in its own process, and several of
+     them (Samsung One UI, for one) inflate with the launcher's class loader, so
+     a class from this APK is simply not found and the widget fails with
+     "Can't load widget".
+
+     The time is therefore ONE TextClock, not an hour view next to a minute
+     view. That is what guarantees the two halves can never disagree on size:
+     there is only one text run to size. Each line is auto-sized against the
+     band it is given (auto-size only engages when both measure specs are
+     exact, hence 0dp + weight everywhere), and the bands are proportions of
+     the real frame, so the block keeps its rhythm at any widget size. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="9dp"
+    android:paddingBottom="9dp"
+    android:background="@android:color/transparent">
+
+    <TextClock
+        android:id="@+id/widget_weekday"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.19"
+        android:format12Hour="EEEE"
+        android:format24Hour="EEEE"
+        android:fontFamily="sans-serif-medium"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="8sp"
+        android:autoSizeMaxTextSize="34sp"
+        android:autoSizeStepGranularity="1sp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:gravity="start|center_vertical"
+        android:shadowColor="#4D000000"
+        android:shadowDx="0"
+        android:shadowDy="1.5"
+        android:shadowRadius="7"
+        android:textColor="#FFFFFF" />
+
+    <TextClock
+        android:id="@+id/widget_time"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.66"
+        android:format12Hour="hh:mm"
+        android:format24Hour="HH:mm"
+        android:fontFamily="sans-serif-light"
+        android:letterSpacing="-0.03"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="8sp"
+        android:autoSizeMaxTextSize="220sp"
+        android:autoSizeStepGranularity="1sp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:gravity="start|center_vertical"
+        android:shadowColor="#4D000000"
+        android:shadowDx="0"
+        android:shadowDy="2"
+        android:shadowRadius="9"
+        android:textColor="#FFFFFF" />
+
+    <TextClock
+        android:id="@+id/widget_date"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="0.15"
+        android:format12Hour="MMMM d"
+        android:format24Hour="MMMM d"
+        android:fontFamily="sans-serif"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="8sp"
+        android:autoSizeMaxTextSize="30sp"
+        android:autoSizeStepGranularity="1sp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:gravity="start|center_vertical"
+        android:shadowColor="#4D000000"
+        android:shadowDx="0"
+        android:shadowDy="1.5"
+        android:shadowRadius="7"
+        android:textColor="#FFFFFF" />
+</LinearLayout>

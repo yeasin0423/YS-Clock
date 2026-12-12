@@ -1,0 +1,9 @@
+# Line endings, pinned so a Windows checkout cannot break the Linux build in CI:
+# gradlew is a shell script and fails with "$'\r': command not found" if it is
+# converted to CRLF on the way in.
+gradlew text eol=lf
+
+*.bat text eol=crlf
+*.jks binary
+*.png binary
+*.apk binary

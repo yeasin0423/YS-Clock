@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2x2 analog widget. The face is transparent outside the circle, so no card
+     is drawn over the wallpaper. android:src doubles as the picker preview
+     before the provider renders the real time. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
+
+    <ImageView
+        android:id="@+id/widget_clock_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="4dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_analog_face"
+        android:contentDescription="@string/app_label" />
+</FrameLayout>

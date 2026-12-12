@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_label">Clock</string>
+    <string name="app_name_full">YS-Clock</string>
+    <string name="widget_digital_desc">Digital clock with the date</string>
+    <string name="widget_analog_desc">Analog clock face</string>
+    <string name="channel_alarm">Alarms</string>
+</resources>

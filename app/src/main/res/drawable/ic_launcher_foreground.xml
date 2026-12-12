@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Static launcher icon: dial hands frozen at 10:10, the classic clock-icon
+  pose. No <rotate> layers and no Launcher3 metadata on purpose - the previous
+  per-tick icon never animated on every launcher, so the app ships a plain,
+  predictable icon instead.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Hour hand, pointing at 10 o'clock -->
+    <path
+        android:pathData="M56.6,55.5 L34.1,42.5"
+        android:strokeColor="#9B5CF6"
+        android:strokeWidth="7.5"
+        android:strokeLineCap="round" />
+
+    <!-- Minute hand, pointing at 2 o'clock -->
+    <path
+        android:pathData="M50.5,56 L81.7,38"
+        android:strokeColor="#26272C"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+
+    <!-- Hub -->
+    <path
+        android:fillColor="#26272C"
+        android:pathData="M54,54m-7.2,0a7.2,7.2 0,1 1,14.4 0a7.2,7.2 0,1 1,-14.4 0" />
+    <path
+        android:fillColor="#F7F7FA"
+        android:pathData="M54,54m-2.1,0a2.1,2.1 0,1 1,4.2 0a2.1,2.1 0,1 1,-4.2 0" />
+</vector>

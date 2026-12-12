@@ -1,0 +1,2 @@
+-keep class com.ys.clock.** { *; }
+-dontwarn org.jetbrains.annotations.**
